@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POS Warung UMKM</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <style>
+    /* Mantra CSS: Sembunyikan katalog dan tombol saat printer browser menyala */
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+        padding: 0 !important;
+      }
+      /* Sembunyikan topbar pendapatan, katalog menu, dan tabel log saat cetak struk */
+      #menu-container, h2, .flex-col, #reset-income-btn, #pay-btn, p, .mt-8 {
+        display: none !important;
+      }
+      /* Ubah kotak hitam struk menjadi putih bersih agar hemat tinta printer */
+      .bg-slate-900 {
+        background-color: white !important;
+        color: black !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      /* Ubah teks abu-abu di struk menjadi hitam pekat agar terbaca jelas saat dicetak */
+      .text-slate-200, .text-slate-300, .text-slate-400 {
+        color: #000000 !important;
+      }
+      .text-emerald-400 {
+        color: #000000 !important;
+        font-size: 1.5rem !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 p-6 font-sans">
+
+  <div class="max-w-4xl mx-auto">
+    <div class="flex flex-col sm:flex-row justify-between items-center bg-white p-4 rounded-2xl shadow-sm mb-6 gap-4">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🏪</span>
+        <div>
+          <h1 class="text-xl font-black text-slate-800">POS Warung UMKM</h1>
+          <p class="text-xs text-slate-400">Sistem Kasir JavaScript Vanilla</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 bg-slate-50 p-2 px-4 rounded-xl border border-slate-200">
+        <div class="text-right">
+          <div class="text-xs text-slate-400 font-bold uppercase">Pendapatan Hari Ini</div>
+          <div id="today-income" class="text-lg font-black text-emerald-600">Rp0</div>
+        </div>
+        <button id="reset-income-btn" class="text-xs bg-rose-100 hover:bg-rose-200 text-rose-600 font-bold p-2 rounded-lg transition cursor-pointer" title="Reset Pendapatan">
+          🔄 Reset
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      
+      <div class="md:col-span-2 space-y-3">
+        <h2 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">Daftar Menu Makanan</h2>
+        <div id="menu-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          </div>
+      </div>
+
+      <div class="bg-slate-900 text-white p-5 rounded-3xl shadow-xl h-fit">
+        <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-4">
+          <h2 class="font-black text-sm uppercase tracking-wider text-slate-400">Struk Belanja</h2>
+          <span id="cart-count" class="bg-amber-500 text-slate-900 font-black text-xs px-2 py-0.5 rounded-full">0 item</span>
+        </div>
+
+        <div id="cart-list" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs">
+          </div>
+
+        <hr class="border-slate-800 my-4" />
+
+        <div class="space-y-2 mb-4 text-xs">
+          <div class="flex justify-between text-slate-400">
+            <span>Subtotal:</span>
+            <span id="cart-total">Rp0</span>
+          </div>
+          <div class="flex justify-between text-slate-400">
+            <span>Pajak (0%):</span>
+            <span>Rp0</span>
+          </div>
+          <div class="flex justify-between items-center pt-3 border-t border-slate-800 text-sm font-bold">
+            <span>Total Bayar:</span>
+            <span id="grand-total" class="text-lg font-black text-emerald-400">Rp0</span>
+          </div>
+        </div>
+
+        <button id="pay-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-800 disabled:text-slate-600 disabled:cursor-not-allowed text-white font-black py-3 rounded-2xl transition shadow-lg cursor-pointer text-sm" disabled>
+          💵 Selesaikan Pembayaran
+        </button>
+      </div>
+
+    </div> <div class="mt-8 bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
+        <div>
+          <h2 class="text-lg font-black text-slate-800">📜 Log Riwayat Transaksi (Audit Trail)</h2>
+          <p class="text-xs text-slate-400">Mencegah manipulasi data dan memantau jam sibuk pelanggan</p>
+        </div>
+        <button id="clear-history-btn" class="text-xs bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 font-bold py-2 px-3 rounded-xl transition cursor-pointer">
+          🗑️ Bersihkan Log
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-50 text-slate-500 uppercase text-[11px] font-bold tracking-wider border-b border-slate-100">
+              <th class="p-3">Waktu</th>
+              <th class="p-3">Item Terjual</th>
+              <th class="p-3 text-right">Total Transaksi</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body" class="divide-y divide-slate-100 text-slate-700">
+            </tbody>
+        </table>
+      </div>
+    </div>
+    </div> <script src="script.js"></script>
+</body>
+</html>
